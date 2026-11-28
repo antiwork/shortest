@@ -7,6 +7,10 @@
     "dev": "next dev --turbo",
     "build": "next build",
     "start": "next start",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "db:seed": "npx tsx lib/db/seed.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "npx tsx lib/db/migrate.ts",
@@ -85,6 +89,7 @@
   "devDependencies": {
     "@antiwork/shortest": "workspace:*",
     "@clerk/testing": "^1.4.20",
+    "@opennextjs/cloudflare": "^1.20.19",
     "@testing-library/jest-dom": "^6.5.0",
     "@testing-library/react": "^16.2.0",
     "@types/adm-zip": "^0.5.5",
@@ -103,6 +108,7 @@
     "js-yaml": "^4.1.0",
     "jsdom": "^25.0.1",
     "smee-client": "^2.0.3",
-    "tsx": "^4.19.3"
+    "tsx": "^4.19.3",
+    "wrangler": "^4.169.0"
   }
 }

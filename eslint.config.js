@@ -13,6 +13,8 @@ export default [
       ".next/**",
       "packages/shortest/node_modules/**",
       "packages/shortest/dist/**",
+      ".open-next/**",
+      ".wrangler/**",
     ],
   },
   {

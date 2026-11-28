@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
     ],
   },
   transpilePackages: ["@clerk/nextjs"],
+  // Leave postgres.js unbundled so the Cloudflare (OpenNext) build resolves
+  // its `workerd` export, which connects through `cloudflare:sockets`.
+  serverExternalPackages: ["postgres"],
 };
 
 export default nextConfig;

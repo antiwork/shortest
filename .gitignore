@@ -58,3 +58,10 @@ screenshots/
 # tarball
 *.tar.gz
 *.tgz
+
+# Cloudflare Workers (OpenNext)
+.open-next/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.vercel-prod.*

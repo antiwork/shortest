@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shortest",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Test deploys go to shortest.<subdomain>.workers.dev only. Routes and
+  // custom domains are added at cutover.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  }
+  // No WORKER_SELF_REFERENCE, R2 or IMAGES bindings: there is no ISR or
+  // revalidation queue, and the app doesn't use next/image.
+  //
+  // Secrets (set with `wrangler secret bulk`, never here). Used at runtime:
+  //   POSTGRES_URL, CLERK_SECRET_KEY, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
+  //   NEXT_PUBLIC_CLERK_SIGN_IN_URL, NEXT_PUBLIC_CLERK_SIGN_UP_URL,
+  //   CLERK_SIGN_IN_FALLBACK_REDIRECT_URL, STRIPE_SECRET_KEY,
+  //   STRIPE_WEBHOOK_SECRET, ANTHROPIC_API_KEY
+  // Optional: GITHUB_TOKEN (read-only, for the GitHub star count; without it
+  // GitHub rate-limits Cloudflare's shared egress IPs and the count shows 0).
+  // NEXT_PUBLIC_* values must also be present at build time.
+}
