@@ -7,6 +7,9 @@ import { baseUrl } from "@/lib/utils-server";
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2024-06-20",
+  // The default Node.js http client hangs on Cloudflare Workers; fetch works
+  // on both Workers and Node.js.
+  httpClient: Stripe.createFetchHttpClient(),
 });
 
 export const createCheckoutSession = async ({

@@ -2,7 +2,7 @@
 
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { eq } from "drizzle-orm";
-import { db } from "./drizzle";
+import { getDb } from "./drizzle";
 import { users, User, NewUser, pullRequests, PullRequest } from "./schema";
 
 export const updateUserSubscription = async (
@@ -14,7 +14,7 @@ export const updateUserSubscription = async (
     subscriptionStatus: string;
   },
 ) => {
-  await db
+  await getDb()
     .update(users)
     .set({
       ...subscriptionData,
@@ -23,7 +23,10 @@ export const updateUserSubscription = async (
     .where(eq(users.clerkId, clerkId));
 };
 
-const createUser = async (clerkId: string): Promise<User> => {
+const createUser = async (
+  db: ReturnType<typeof getDb>,
+  clerkId: string,
+): Promise<User> => {
   const clerkUser = await clerkClient.users.getUser(clerkId);
   const newUser: NewUser = {
     clerkId,
@@ -39,6 +42,7 @@ const createUser = async (clerkId: string): Promise<User> => {
 };
 
 export const getUserByClerkId = async (clerkId: string): Promise<User> => {
+  const db = getDb();
   const [existingUser] = await db
     .select()
     .from(users)
@@ -49,7 +53,7 @@ export const getUserByClerkId = async (clerkId: string): Promise<User> => {
     return existingUser;
   }
 
-  return createUser(clerkId);
+  return createUser(db, clerkId);
 };
 
 export const getPullRequests = async (): Promise<PullRequest[]> => {
@@ -59,5 +63,8 @@ export const getPullRequests = async (): Promise<PullRequest[]> => {
   }
 
   const user = await getUserByClerkId(userId);
-  return db.select().from(pullRequests).where(eq(pullRequests.userId, user.id));
+  return getDb()
+    .select()
+    .from(pullRequests)
+    .where(eq(pullRequests.userId, user.id));
 };

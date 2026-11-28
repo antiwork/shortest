@@ -15,7 +15,10 @@ export const getGitHubStarCount = async () => {
   }
 
   try {
-    const octokit = new Octokit();
+    // Unauthenticated requests share a 60/hour limit per IP, which is always
+    // exhausted on Cloudflare's shared egress IPs. Set GITHUB_TOKEN (read-only
+    // access to public repos is enough) to use the authenticated limit.
+    const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
     const { data } = await octokit.repos.get({
       owner: "antiwork",
       repo: "shortest",

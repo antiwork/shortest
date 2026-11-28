@@ -1,8 +1,10 @@
 import dotenv from "dotenv";
 import { sql } from "drizzle-orm";
-import { db, client } from "@/lib/db/drizzle";
+import { createDb } from "@/lib/db/drizzle";
 
 dotenv.config({ path: ".env.local" });
+
+const { client, db } = createDb();
 
 const cleanup = async () => {
   try {
