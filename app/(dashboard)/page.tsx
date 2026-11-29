@@ -1,7 +1,7 @@
 import { SignedIn, SignedOut } from "@clerk/nextjs";
-import { Code } from "bright";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { CodeSample } from "./code-sample";
 import AntiworkFooter from "@/components/ui/antiwork-footer";
 import { Button } from "@/components/ui/button";
 
@@ -30,12 +30,7 @@ export default function HomePage() {
               Write tests in plain English
             </h3>
             <pre className="overflow-x-auto">
-              <Code lang="js">{`import { shortest } from '@antiwork/shortest'
-
-shortest('Login to the app using email and password', {
-  username: process.env.GITHUB_USERNAME,
-  password: process.env.GITHUB_PASSWORD
-})`}</Code>
+              <CodeSample />
             </pre>
           </div>
         </div>

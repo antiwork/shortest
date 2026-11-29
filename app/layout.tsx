@@ -26,7 +26,8 @@ export default function RootLayout({
     >
       <body className="min-h-[100dvh] bg-gray-50">
         {children}
-        <Analytics />
+        {/* Vercel Web Analytics only works on Vercel (/_vercel/insights) */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );
