@@ -72,140 +72,14 @@ const checkStripeCLI = async () => {
   }
 };
 
-const setupPostgresConfig = async (): Promise<Object> => {
-  console.log("Step 2: Setting up Postgres");
-  const dbChoice = await question(
-    "Do you want to use a local Postgres instance with Docker (L) or a remote Postgres instance using Vercel Postgres (R)? (L/R): ",
-  );
-
-  if (dbChoice.toLowerCase() === "l") {
-    console.log("Setting up local Postgres instance with Docker...");
-    const postgresConfig = await setupLocalPostgres();
-    return postgresConfig;
-  }
-  console.log(
-    "You can find your Postgres environment variables at your Vercel project dashboard: https://vercel.com/dashboard Refer to the README.md for more details.",
-  );
-  const POSTGRES_URL = await question("Enter your POSTGRES_URL: ");
-  const POSTGRES_URL_NO_SSL = await question(
-    "Enter your POSTGRES_URL_NO_SSL: ",
-  );
-  const POSTGRES_URL_NON_POOLING = await question(
-    "Enter your POSTGRES_URL_NON_POOLING: ",
-  );
-  const POSTGRES_USER = await question("Enter your POSTGRES_USER: ");
-  const POSTGRES_HOST = await question("Enter your POSTGRES_HOST: ");
-  const POSTGRES_PASSWORD = await question("Enter your POSTGRES_PASSWORD: ");
-  const POSTGRES_DATABASE = await question("Enter your POSTGRES_DATABASE: ");
-
-  const postgresConfig = {
-    POSTGRES_URL,
-    POSTGRES_URL_NO_SSL,
-    POSTGRES_URL_NON_POOLING,
-    POSTGRES_USER,
-    POSTGRES_HOST,
-    POSTGRES_PASSWORD,
-    POSTGRES_DATABASE,
-  };
-  return postgresConfig;
-};
-
-const setupLocalPostgres = async () => {
-  console.log("Checking if Docker is installed and running...");
+const setupLocalDatabase = async () => {
+  console.log("Step 2: Creating the local D1 database");
   try {
-    // Check Docker version
-    const { stdout: dockerVersion } = await execAsync("docker --version");
-    console.log(`Docker is installed: ${dockerVersion.trim()}`);
-
-    // Check if Docker daemon is running
-    await execAsync("docker info");
-    console.log("Docker daemon is running.");
+    // Applies lib/db/migrations to the local D1 database that `pnpm dev` uses.
+    await execAsync("pnpm db:migrate");
+    console.log("Local D1 database is ready.");
   } catch (error) {
-    console.error("Error checking Docker:", error);
-    console.error("Docker is not installed or not running properly.");
-    console.log(
-      "To install Docker, visit: https://docs.docker.com/get-docker/",
-    );
-    console.log(
-      "Make sure Docker is installed and the Docker daemon is running.",
-    );
-    process.exit(1);
-  }
-
-  console.log("Setting up local Postgres...");
-  const dbUser =
-    (await question("Enter the Postgres user name (default: postgres): ")) ||
-    "postgres";
-  const dbPassword =
-    (await question("Enter the Postgres password (default: postgres): ")) ||
-    "postgres";
-  const dbName =
-    (await question(
-      "Enter the Postgres database name (default: postgres): ",
-    )) || "postgres";
-
-  console.log("Creating docker-compose.yml file...");
-  const dockerComposeContent = `
-services:
-  postgres:
-    image: postgres:16.4-alpine
-    container_name: shortest_postgres
-    environment:
-      POSTGRES_DB: ${dbName}
-      POSTGRES_USER: ${dbUser}
-      POSTGRES_PASSWORD: ${dbPassword}
-    ports:
-      - "54322:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-
-volumes:
-  postgres_data:
-`;
-
-  await fs.writeFile(
-    path.join(process.cwd(), "docker-compose.yml"),
-    dockerComposeContent,
-  );
-  console.log("docker-compose.yml file created.");
-
-  console.log("Starting Docker container with `docker compose up -d`...");
-  try {
-    await execAsync("docker compose up -d");
-    console.log("Docker container started successfully.");
-
-    // Extract PostgreSQL environment variables from the Docker container
-    const { stdout: containerName } = await execAsync(
-      "docker compose ps -q postgres",
-    );
-    const postgresContainer = containerName.trim();
-
-    const getEnvVar = async (varName: string) => {
-      const { stdout } = await execAsync(
-        `docker exec ${postgresContainer} printenv ${varName}`,
-      );
-      return stdout.trim();
-    };
-
-    const POSTGRES_USER = await getEnvVar("POSTGRES_USER");
-    const POSTGRES_PASSWORD = await getEnvVar("POSTGRES_PASSWORD");
-    const POSTGRES_DATABASE = await getEnvVar("POSTGRES_DB");
-    const POSTGRES_HOST = "localhost"; // We use localhost since we're port forwarding
-    const POSTGRES_PORT = "54322"; // The port we're forwarding to
-
-    return {
-      POSTGRES_URL: `postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DATABASE}`,
-      POSTGRES_URL_NO_SSL: `postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DATABASE}?sslmode=disable`,
-      POSTGRES_URL_NON_POOLING: `postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DATABASE}?sslmode=disable&connection_limit=1`,
-      POSTGRES_USER,
-      POSTGRES_PASSWORD,
-      POSTGRES_HOST,
-      POSTGRES_DATABASE,
-    };
-  } catch (error) {
-    console.error(
-      `Failed to start Docker container or extract environment variables. ${error}`,
-    );
+    console.error(`Failed to create the local D1 database. ${error}`);
     process.exit(1);
   }
 };
@@ -305,24 +179,7 @@ const writeEnvFile = async (envVars: Record<string, string>) => {
 const main = async () => {
   await checkStripeCLI();
 
-  const postgresConfig = await setupPostgresConfig();
-  const {
-    POSTGRES_URL,
-    POSTGRES_URL_NO_SSL,
-    POSTGRES_URL_NON_POOLING,
-    POSTGRES_USER,
-    POSTGRES_HOST,
-    POSTGRES_PASSWORD,
-    POSTGRES_DATABASE,
-  } = postgresConfig as {
-    POSTGRES_URL: string;
-    POSTGRES_URL_NO_SSL: string;
-    POSTGRES_URL_NON_POOLING: string;
-    POSTGRES_USER: string;
-    POSTGRES_HOST: string;
-    POSTGRES_PASSWORD: string;
-    POSTGRES_DATABASE: string;
-  };
+  await setupLocalDatabase();
 
   const STRIPE_SECRET_KEY = await promptForStripeSecretKey();
   const STRIPE_WEBHOOK_SECRET = await setupStripeWebhook();
@@ -349,13 +206,6 @@ const main = async () => {
     NEXT_PUBLIC_CLERK_SIGN_IN_FORCE_REDIRECT_URL,
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
     CLERK_SECRET_KEY,
-    POSTGRES_URL,
-    POSTGRES_URL_NO_SSL,
-    POSTGRES_URL_NON_POOLING,
-    POSTGRES_USER,
-    POSTGRES_HOST,
-    POSTGRES_PASSWORD,
-    POSTGRES_DATABASE,
     ANTHROPIC_API_KEY,
     GITHUB_TOTP_SECRET,
   });

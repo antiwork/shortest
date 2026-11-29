@@ -289,11 +289,14 @@ vercel env pull
 
 ### Set up the database
 
+The app uses [Cloudflare D1](https://developers.cloudflare.com/d1/). `pnpm dev` uses a local D1 database, created from `lib/db/migrations`:
+
 ```bash
-pnpm drizzle-kit generate
-pnpm db:migrate
+pnpm db:migrate # apply migrations to the local database
 pnpm db:seed # creates stripe products, currently unused
 ```
+
+After changing `lib/db/schema.ts`, run `pnpm db:generate` to add a migration. `pnpm db:migrate:remote` applies migrations to the production database.
 
 ### Services configuration
 
@@ -308,19 +311,6 @@ You'll need to set up the following services for local development. If you're no
 3. Once created, copy the environment variables to your `.env.local` file.
    ![Clerk Env Variables](https://github.com/user-attachments/assets/df3381e6-017a-4e01-8bd3-5793e5f5d31e)
 4. In the Clerk dashboard, disable the "Require the same device and browser" setting to ensure tests with Mailosaur work properly.
-
-</details>
-
-<details>
-<summary>Vercel Postgres</summary>
-
-1. Go to your dashboard at [vercel.com](https://vercel.com).
-2. Navigate to the Storage tab and click the `Create Database` button.
-   ![Vercel Create Database](https://github.com/user-attachments/assets/acdf3ba7-31a6-498b-860c-171018d5ba02)
-3. Choose `Postgres` from the `Browse Storage` menu.
-   ![Neon Postgres](https://github.com/user-attachments/assets/9ad2a391-5213-4f31-a6c3-b9e54c69bb2e)
-4. Copy your environment variables from the `Quickstart` `.env.local` tab.
-   ![Vercel Postgres .env.local](https://github.com/user-attachments/assets/e48f1d96-2fd6-4e2e-aaa6-eeb5922cc521)
 
 </details>
 

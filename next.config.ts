@@ -1,3 +1,4 @@
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -14,9 +15,10 @@ const nextConfig: NextConfig = {
     ],
   },
   transpilePackages: ["@clerk/nextjs"],
-  // Leave postgres.js unbundled so the Cloudflare (OpenNext) build resolves
-  // its `workerd` export, which connects through `cloudflare:sockets`.
-  serverExternalPackages: ["postgres"],
 };
 
 export default nextConfig;
+
+// Gives `next dev` the bindings from wrangler.jsonc (a local D1 database), so
+// getCloudflareContext() works in development too.
+initOpenNextCloudflareForDev();
