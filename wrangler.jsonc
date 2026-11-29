@@ -14,12 +14,20 @@
   "preview_urls": false,
   "observability": {
     "enabled": true
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "shortest",
+      "database_id": "9dda19fc-4b84-4341-8de1-a996827a6048",
+      "migrations_dir": "lib/db/migrations"
+    }
+  ]
   // No WORKER_SELF_REFERENCE, R2 or IMAGES bindings: there is no ISR or
   // revalidation queue, and the app doesn't use next/image.
   //
   // Secrets (set with `wrangler secret bulk`, never here). Used at runtime:
-  //   POSTGRES_URL, CLERK_SECRET_KEY, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
+  //   CLERK_SECRET_KEY, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
   //   NEXT_PUBLIC_CLERK_SIGN_IN_URL, NEXT_PUBLIC_CLERK_SIGN_UP_URL,
   //   CLERK_SIGN_IN_FALLBACK_REDIRECT_URL, STRIPE_SECRET_KEY,
   //   STRIPE_WEBHOOK_SECRET, ANTHROPIC_API_KEY
