@@ -272,18 +272,6 @@ pnpm install
 
 ### Environment setup
 
-#### For Antiwork team members
-
-Pull Vercel env vars:
-
-```bash
-pnpm i -g vercel
-vercel link
-vercel env pull
-```
-
-#### For other contributors
-
 1. Run `pnpm run setup` to configure the environment variables.
 2. The setup wizard will ask you for information. Refer to "Services Configuration" section below for more details.
 
@@ -300,7 +288,7 @@ After changing `lib/db/schema.ts`, run `pnpm db:generate` to add a migration. `p
 
 ### Services configuration
 
-You'll need to set up the following services for local development. If you're not an Antiwork Vercel team member, you'll need to either run the setup wizard `pnpm run setup` or manually configure each of these services and add the corresponding environment variables to your `.env.local` file:
+You'll need to set up the following services for local development. Either run the setup wizard `pnpm run setup`, or configure each service yourself and add its environment variables to your `.env.local` file:
 
 <details>
 <summary>Clerk</summary>

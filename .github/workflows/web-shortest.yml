@@ -14,9 +14,17 @@ jobs:
     timeout-minutes: 10
 
     env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+      CLERK_SIGN_IN_FALLBACK_REDIRECT_URL: /dashboard
+      CLERK_SIGN_UP_FALLBACK_REDIRECT_URL: /dashboard
+      MAILOSAUR_API_KEY: ${{ secrets.MAILOSAUR_API_KEY }}
+      MAILOSAUR_SERVER_ID: ${{ secrets.MAILOSAUR_SERVER_ID }}
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_PUBLISHABLE_KEY }}
+      NEXT_PUBLIC_CLERK_SIGN_IN_URL: /signin
+      NEXT_PUBLIC_CLERK_SIGN_UP_URL: /signup
+      # The app needs a value to start; no test calls Stripe
+      STRIPE_SECRET_KEY: unused
 
     steps:
       - uses: actions/checkout@v4
@@ -27,24 +35,15 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'pnpm'
           cache-dependency-path: '**/pnpm-lock.yaml'
 
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
 
-      - name: Pull and set up .env.local
-        run: |
-          pnpm dlx vercel pull --environment=preview --token=$VERCEL_TOKEN
-          cp .vercel/.env.preview.local .env.local
-          test -f .env.local || (echo ".env.local not created" && exit 1)
-
       - name: Set up database
-        run: |
-          pnpm drizzle-kit generate
-          pnpm db:migrate
-          pnpm db:seed
+        run: pnpm db:migrate
 
       - name: Install Playwright
         run: pnpm exec playwright install chromium
