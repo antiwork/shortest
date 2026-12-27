@@ -10,7 +10,8 @@ jobs:
     name: "End-to-end"
     # Skip running on forks, as there is no access to secrets
     if: ${{ !github.event.pull_request.head.repo.fork }}
-    runs-on: ubuntu-latest
+    # The locked Playwright has no browser for Ubuntu 26.04, which ubuntu-latest is now
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     env:
